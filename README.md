@@ -4,6 +4,13 @@ allow agents to manage their own context. This is generally deployed as part of 
 
 Best practice is to launch agent shells with pin, or hook it directly into your harness. Relying on agents to use it as part of their normal CoT behavior is not advised.
 
+## Code Puppy 1.x
+
+Run `python scripts/install.py` and restart Code Puppy. The native plugin picks
+up pin changes without a reload and provides `pin_context` for manual replay.
+Existing pins carry over. For 0.0.x use `--legacy` instead. See the
+[adapter notes](pinning/README.md#code-puppy-install-or-upgrade) for details.
+
 ## What's here
 
 - `SKILL.md` + `scripts/pin.py` — the skill itself (canonical source of the installed context-pins skill; `python scripts/install.py` puts it in place, notes at the bottom of SKILL.md).

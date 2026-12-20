@@ -34,10 +34,31 @@ features, not porting.
 
 | Framework | Adapter | Injection point |
 |---|---|---|
-| code-puppy | `adapters/code-puppy/context_pins/` | `load_prompt` hook → system prompt every run; drift warning on `agent_run_end`; `pin_context` tool for recency bumps |
+| Code Puppy 1.x | `adapters/code-puppy/context_pins/` | Native Pax `Plugin`: dynamic instructions on every run, `on_turn_end` drift warnings, `pin_context` replay tool |
+| Code Puppy 0.0.x | `scripts/install.py --legacy` | `load_prompt`, `agent_run_end` and tool callbacks using the same renderer |
 | Claude Code | `adapters/claude-code/` | `UserPromptSubmit` hook → `additionalContext` on every prompt |
 | Anything with an always-include file | `adapters/static/` | `python pin.py emit --quiet > PINNED.md`, `@`-include it from CLAUDE.md / AGENTS.md / .cursor/rules |
 | Shell-command harnesses | `adapters/shell/` | `python pin.py wrap -- <cmd>` replays pins then runs the command, exit code passes through. `psh`/`psh.bat`/`psh.ps1` shims give it a bare name. Involuntary injection for agents that only get a shell; file-tool reads still bypass it (that takes a harness hook, e.g. the code-puppy adapter) |
+
+### Code Puppy install or upgrade
+
+Run `python scripts/install.py` from the repo root and restart Code Puppy.
+The 1.x plugin reads the current state and file contents when instructions are
+built, not just at plugin load. No pins means no injected text. `pin_context`
+is available without loading the legacy tools. Check `/plugins list` for
+`context_pins` after restarting.
+
+For a manual install, copy `adapters/code-puppy/context_pins/` to
+`~/.code_puppy/plugins/context_pins/`. If `XDG_CONFIG_HOME` is set, use
+`python scripts/install.py --dest "$XDG_CONFIG_HOME/code_puppy"` instead.
+**Don't leave `register_callbacks.py` in the 1.x package**: Code Puppy treats
+its presence as a legacy plugin and skips native discovery. The installer
+backs it up as `register_callbacks.py.bak` (numbered if needed) and leaves
+pin state alone. Only use `--legacy` for Code Puppy 0.0.x.
+
+The plugin works independently of skill discovery. To make the installed
+skill visible to the 1.x Coder plugin too, include `~/.code_puppy/skills`
+(or `<dest>/skills`) in its `skill_folders` setting.
 
 ## Core usage
 

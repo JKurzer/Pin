@@ -36,9 +36,9 @@ No subcommand = `emit`.
 - Render: per pin, a header `path (size, sha256:first12 [CHANGED since pinned])` then
   verbatim content. Skip missing files; cap total bytes. The drift flag is the point —
   stale pins become visible instead of silently wrong.
-- code-puppy adapter: installed at `~/.code_puppy/plugins/context_pins/`. Injects pins
-  into the system prompt every run (primacy), warns on drift at run end, and registers
-  the `pin_context` tool (voluntary recency bump mid-session). Empty state = no injection.
+- Code Puppy 1.x: the native `context_pins` plugin supplies live instructions every
+  run, warns on drift at turn end, and provides the `pin_context` tool for a recency
+  bump. No legacy bridge needed. Empty state = no injection.
 
 ## Pin hygiene
 
@@ -59,7 +59,8 @@ No subcommand = `emit`.
 This repo is the skill's canonical source. One command installs it:
 
 ```
-python scripts/install.py                      # skill + code-puppy adapter
+python scripts/install.py                      # skill + native Code Puppy 1.x adapter
+python scripts/install.py --legacy             # use the 0.0.x callback adapter instead
 python scripts/install.py --vendor <proj-dir>  # vendor pin.py into a project
                                                # (tools/pin/scripts/pin.py)
 ```
@@ -70,8 +71,10 @@ walk it by hand:
 
 - **Skill**: this directory (`SKILL.md` + `scripts/pin.py`) →
   `~/.code_puppy/skills/context-pins/` (or your framework's skills path).
-- **code-puppy adapter**: `pinning/adapters/code-puppy/context_pins/` →
-  `~/.code_puppy/plugins/context_pins/` (system-prompt injection every run).
+- **Code Puppy 1.x adapter**: `pinning/adapters/code-puppy/context_pins/` →
+  `~/.code_puppy/plugins/context_pins/`. Restart Code Puppy after installing.
+  On upgrade, the installer backs up `register_callbacks.py` because leaving it
+  in place makes 1.x skip the native plugin. Existing pins need no migration.
 - **Project side**: seed a rules card at the repo root and pin it once
   (`python scripts/pin.py pin RULES.md`). The card's last line should tell
   agents how to re-pin it after edits — see `examples/`.
